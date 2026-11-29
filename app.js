@@ -49,38 +49,29 @@ function listar() {
   var l = d.alumnos.filter(function (a) {
     return normalizar(a.apellido + " " + a.nombre).indexOf(f) >= 0;
   });
-  var h = "";
-  for (var i = 0; i < l.length; i++) {
-    h +=
-      "<tr><td>" +
-      l[i].apellido +
-      ", " +
-      l[i].nombre +
-      "</td><td>" +
-      l[i].instrumento +
-      "</td><td>$" +
-      l[i].cuota +
-      "</td>";
-    h +=
-      "<td><button onclick='cobrar(" +
-      l[i].id +
-      ")'>Cobrar</button> <button onclick='borrar(" +
-      i +
-      ")'>Borrar</button></td></tr>";
-  }
-  document.getElementById("lista").innerHTML = h;
-  var s = "";
-  for (var j = 0; j < d.alumnos.length; j++) {
-    s +=
-      "<option value='" +
-      d.alumnos[j].id +
-      "'>" +
-      d.alumnos[j].apellido +
-      ", " +
-      d.alumnos[j].nombre +
-      "</option>";
-  }
-  document.getElementById("alumno").innerHTML = s;
+  var filas = l.map(function (a) {
+    var tr = document.createElement("tr");
+    celda(tr, a.apellido + ", " + a.nombre);
+    celda(tr, a.instrumento);
+    celda(tr, "$" + a.cuota);
+    celda(tr, "").append(
+      boton("Cobrar", function () {
+        cobrar(a.id);
+      }),
+      " ",
+      boton("Borrar", function () {
+        borrar(a.id);
+      })
+    );
+    return tr;
+  });
+  document.getElementById("lista").replaceChildren(...filas);
+  var sel = document.getElementById("alumno");
+  sel.replaceChildren(
+    ...d.alumnos.map(function (a) {
+      return new Option(a.apellido + ", " + a.nombre, a.id);
+    })
+  );
   proxima();
   total();
 }
@@ -106,12 +97,13 @@ function agregar() {
   listar();
 }
 
-function borrar(i) {
-  if (confirm("¿Borrar alumno?")) {
-    d.alumnos.splice(i, 1);
-    g();
-    listar();
-  }
+function borrar(id) {
+  if (!confirm("¿Borrar alumno?")) return;
+  d.alumnos = d.alumnos.filter(function (a) {
+    return a.id !== id;
+  });
+  g();
+  listar();
 }
 
 function cobrar(id) {
@@ -120,32 +112,32 @@ function cobrar(id) {
   document.getElementById("fecha").focus();
 }
 
+function mesACobrar(alumno, fecha) {
+  var pagos = d.pagos.filter(function (p) {
+    return p.alumnoId === alumno.id;
+  });
+  return pagos.length
+    ? mesSiguiente(pagos[pagos.length - 1].mes)
+    : mesDe(fecha);
+}
+
 function proxima() {
   var id = document.getElementById("alumno").value;
   var a = d.alumnos.find(function (x) {
     return x.id == id;
   });
   if (!a) {
-    document.getElementById("info").innerHTML = "";
+    document.getElementById("info").textContent = "";
     return;
   }
-  var ps = d.pagos.filter(function (p) {
-    return p.alumnoId == a.id;
-  });
-  var mes;
-  if (ps.length > 0) mes = mesSiguiente(ps[ps.length - 1].mes);
-  else
-    mes = mesDe(
-      document.getElementById("fecha").value ||
-        new Date().toISOString().slice(0, 10),
-    );
   var f = document.getElementById("fecha").value;
+  var mes = mesACobrar(a, f || new Date().toISOString().slice(0, 10));
   var txt = "Cuota a cobrar: " + mes + " - $" + a.cuota;
   if (f != "") {
     var r = recargo(f, a.cuota);
     if (r > 0) txt += " + recargo $" + r;
   }
-  document.getElementById("info").innerHTML = txt;
+  document.getElementById("info").textContent = txt;
 }
 
 function registrarPago() {
@@ -158,15 +150,8 @@ function registrarPago() {
     alert("Poné la fecha");
     return;
   }
-  var ps = d.pagos.filter(function (p) {
-    return p.alumnoId == a.id;
-  });
-  var mes;
-  if (ps.length > 0) mes = mesSiguiente(ps[ps.length - 1].mes);
-  else mes = mesDe(f);
+  var mes = mesACobrar(a, f || new Date().toISOString().slice(0, 10));
   var imp = Number(a.cuota) + recargo(f, a.cuota);
-  var r = recargo(f, a.cuota);
-  if (r > 0) imp = imp * 1 + r;
   d.pagos.push({
     alumnoId: a.id,
     nombre: a.apellido + ", " + a.nombre,
@@ -181,25 +166,36 @@ function registrarPago() {
 
 function total() {
   var m = document.getElementById("mes").value;
-  var t = 0;
-  var h = "";
-  for (var i = 0; i < d.pagos.length; i++) {
-    if (d.pagos[i].fecha && mesDe(d.pagos[i].fecha) == m) {
-      t = t + Number(d.pagos[i].importe);
-      h +=
-        "<tr><td>" +
-        d.pagos[i].fecha +
-        "</td><td>" +
-        d.pagos[i].nombre +
-        "</td><td>" +
-        d.pagos[i].mes +
-        "</td><td>$" +
-        d.pagos[i].importe +
-        "</td></tr>";
-    }
-  }
-  document.getElementById("pagos").innerHTML = h;
-  document.getElementById("total").innerHTML = t;
+  var delMes = d.pagos.filter(function (p) {
+    return p.fecha && mesDe(p.fecha) == m;
+  });
+  var filas = delMes.map(function (p) {
+    var tr = document.createElement("tr");
+    celda(tr, p.fecha);
+    celda(tr, p.nombre);
+    celda(tr, p.mes);
+    celda(tr, "$" + p.importe);
+    return tr;
+  });
+  document.getElementById("pagos").replaceChildren(...filas);
+  var t = delMes.reduce(function (suma, p) {
+    return suma + Number(p.importe);
+  }, 0);
+  document.getElementById("total").textContent = t;
+}
+
+function celda(fila, texto) {
+  var td = document.createElement("td");
+  td.textContent = texto;
+  fila.append(td);
+  return td;
+}
+
+function boton(texto, alHacerClic) {
+  var b = document.createElement("button");
+  b.textContent = texto;
+  b.addEventListener("click", alHacerClic);
+  return b;
 }
 
 document.getElementById("mes").value = mesDe(
