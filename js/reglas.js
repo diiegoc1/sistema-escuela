@@ -27,4 +27,4 @@ function importeConDescuento(cuota, esHermano) {
   return esHermano ? Math.round(importe * (1 - DESCUENTO_HERMANO)) : importe;
 }
 
-if (typeof module !== "undefined") module.exports = { recargo, mesDe, mesSiguiente, normalizar, importeConDescuento };
+export { recargo, mesDe, mesSiguiente, normalizar, importeConDescuento };

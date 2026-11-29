@@ -9,6 +9,7 @@ import {
   insertarPago,
   migrarLocalStorage,
 } from "./js/nube.js";
+import { recargo, mesDe, mesSiguiente, normalizar, importeConDescuento } from "./js/reglas.js";
 
 var d = { alumnos: [], pagos: [] };
 
