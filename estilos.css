@@ -1,0 +1,7 @@
+body{font-family:Arial,sans-serif;background:#f3efe6;color:#222;max-width:900px;margin:0 auto;padding:16px}
+h1{color:#7a2e2e;margin-bottom:0}.sub{color:#777;margin-top:4px;font-size:13px}
+.caja{background:#fff;border:1px solid #ddd;border-radius:8px;padding:14px;margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:6px;border-bottom:1px solid #eee}
+input,select,button{padding:7px;font-size:14px;margin:2px}button{background:#7a2e2e;color:#fff;border:0;border-radius:5px;cursor:pointer}
+.fila{display:flex;flex-wrap:wrap;gap:4px}.total{font-size:18px;font-weight:bold}#info{color:#555}
+@media (prefers-color-scheme: dark){body{background:#1d1b18;color:#eee}.caja{background:#2a2723;border-color:#444}th,td{border-color:#3a3631}}
