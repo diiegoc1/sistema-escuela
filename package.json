@@ -7,6 +7,9 @@
     "doc": "docs"
   },
   "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "test": "vitest run"
   },
   "repository": {
@@ -21,7 +24,12 @@
     "url": "https://github.com/diiegoc1/sistema-escuela/issues"
   },
   "homepage": "https://github.com/diiegoc1/sistema-escuela#readme",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.0.0",
+    "supabase": "^3.4.0"
+  },
   "devDependencies": {
+    "vite": "^8.4.0",
     "vitest": "^5.1.2"
   }
 }

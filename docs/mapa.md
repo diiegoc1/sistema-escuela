@@ -66,3 +66,12 @@ Los botones Cobrar/Borrar se generan dentro de listar(): cobrar(id) y borrar(i).
 - Números mágicos sueltos: 0.1, 10, y el 1 de `imp * 1`.
 - Comparaciones == mezcladas con ===; ids mezclados (1..5, Date.now(), texto del select).
 - Todavía no hay js/reglas.js, pruebas ni package.json: es el estado v1.3 recibido.
+
+## Actualización (Proyecto 7.3)
+
+El sistema dejó de usar `localStorage` como fuente de verdad:
+- `js/nube.js`: cliente de Supabase; sesión de la secretaría, lectura y escritura de `alumnos` y `pagos`, con mapeo snake_case ↔ camelCase.
+- `.env`: URL y anon key (Vite las expone como `import.meta.env`).
+- `app.js`: es un módulo; al iniciar sesión llena `d` desde la nube y cada cambio (`agregar`, `borrar`, `registrarPago`) hace un `await` a Supabase. `listar()` sigue dibujando desde `d`.
+- `supabase/schema.sql`: dos tablas con `alumno_id → alumnos.id`, RLS y política para `authenticated`.
+- «Migrar datos de esta compu» sube el `localStorage` anterior una sola vez (flag `corchea_migrado`).

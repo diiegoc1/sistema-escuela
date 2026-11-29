@@ -1,5 +1,10 @@
 # Cambios
 
+## [1.5.0] · 2026-11-29
+### Agregado
+- Los datos ahora se guardan en Supabase, con ingreso para la secretaría.
+- Botón para migrar una sola vez los datos guardados en la compu.
+
 ## [1.4.0] · 2026-11-20
 ### Corregido
 - Ya no se cobra recargo a quien paga el día 10 (#101).

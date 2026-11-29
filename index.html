@@ -9,6 +9,17 @@
   <body>
     <h1>🎵 Escuela de Música Corchea</h1>
     <p class="sub">Sistema de cuotas v1.3 - hecho por Martín (2023)</p>
+    <div class="caja" id="login">
+      <h2>Ingreso de la secretaría</h2>
+      <div class="fila">
+        <input id="email" type="email" placeholder="Email" />
+        <input id="password" type="password" placeholder="Contraseña" />
+        <button onclick="ingresar()">Ingresar</button>
+        <button onclick="salir()">Salir</button>
+      </div>
+      <p id="login-error"></p>
+    </div>
+    <div id="app" hidden>
     <div class="caja">
       <h2>Alumnos</h2>
       <input
@@ -39,6 +50,7 @@
         /><label><input type="checkbox" id="hermano" /> Hermano</label
         /><button onclick="agregar()">Agregar</button>
       </div>
+      <button onclick="migrar()">Migrar datos de esta compu</button>
     </div>
     <div class="caja">
       <h2>Cobrar cuota</h2>
@@ -70,7 +82,9 @@
       </table>
       <p class="total">Total cobrado: $<span id="total">0</span></p>
     </div>
+      <p id="app-error"></p>
+    </div>
     <script src="js/reglas.js"></script>
-    <script src="app.js"></script>
+    <script type="module" src="app.js"></script>
   </body>
 </html>

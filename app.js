@@ -1,52 +1,72 @@
-// sistema cuotas - NO TOCAR sin avisar a Martin
-var d = JSON.parse(localStorage.getItem("datos_escuela")) || {
-  alumnos: [
-    {
-      id: 1,
-      nombre: "Sofía",
-      apellido: "Gómez",
-      instrumento: "Piano",
-      cuota: "18000",
-      esHermano: false,
-    },
-    {
-      id: 2,
-      nombre: "Tomás",
-      apellido: "Núñez",
-      instrumento: "Guitarra",
-      cuota: "15000",
-      esHermano: false,
-    },
-    {
-      id: 3,
-      nombre: "Valentina",
-      apellido: "Álvarez",
-      instrumento: "Canto",
-      cuota: "15000",
-      esHermano: false,
-    },
-    {
-      id: 4,
-      nombre: "Mateo",
-      apellido: "Pérez",
-      instrumento: "Batería",
-      cuota: "20000",
-      esHermano: false,
-    },
-    {
-      id: 5,
-      nombre: "Lucas",
-      apellido: "Gimenez",
-      instrumento: "Guitarra",
-      cuota: "15000",
-      esHermano: false,
-    },
-  ],
-  pagos: [],
-};
+// Sistema de cuotas: la pantalla y los datos (la fuente de verdad está en Supabase).
+import {
+  ingresarUsuario,
+  salirUsuario,
+  alCambiarSesion,
+  cargarDatos,
+  insertarAlumno,
+  borrarAlumno,
+  insertarPago,
+  migrarLocalStorage,
+} from "./js/nube.js";
 
-function g() {
-  localStorage.setItem("datos_escuela", JSON.stringify(d));
+var d = { alumnos: [], pagos: [] };
+
+function mostrarError(e) {
+  document.getElementById("app-error").textContent =
+    "No se pudo completar la operación: " + (e.message || e);
+}
+
+function mostrarSesion(conSesion) {
+  document.getElementById("login").hidden = conSesion;
+  document.getElementById("app").hidden = !conSesion;
+  document.getElementById("login-error").textContent = "";
+  document.getElementById("app-error").textContent = "";
+}
+
+async function cargar() {
+  try {
+    d = await cargarDatos();
+    document.getElementById("mes").value = mesDe(
+      new Date().toISOString().slice(0, 10),
+    );
+    listar();
+  } catch (e) {
+    mostrarError(e);
+  }
+}
+
+async function ingresar() {
+  var email = document.getElementById("email").value;
+  var password = document.getElementById("password").value;
+  try {
+    await ingresarUsuario(email, password);
+    document.getElementById("email").value = "";
+    document.getElementById("password").value = "";
+  } catch (e) {
+    document.getElementById("login-error").textContent =
+      "No se pudo ingresar: " + (e.message || e);
+  }
+}
+
+async function salir() {
+  try {
+    await salirUsuario();
+  } catch (e) {
+    mostrarError(e);
+  }
+}
+
+async function migrar() {
+  if (!confirm("¿Subir los datos guardados en esta compu a la nube?")) return;
+  try {
+    var res = await migrarLocalStorage();
+    await cargar();
+    if (res.yaMigrado) alert("Los datos ya habían sido migrados.");
+    else alert("Migrados " + res.alumnos + " alumnos y " + res.pagos + " pagos.");
+  } catch (e) {
+    mostrarError(e);
+  }
 }
 
 function listar() {
@@ -84,7 +104,7 @@ function listar() {
   total();
 }
 
-function agregar() {
+async function agregar() {
   var a = {
     id: Date.now(),
     nombre: document.getElementById("nombre").value,
@@ -97,23 +117,32 @@ function agregar() {
     alert("Faltan datos");
     return;
   }
-  d.alumnos.push(a);
-  g();
-  document.getElementById("nombre").value = "";
-  document.getElementById("apellido").value = "";
-  document.getElementById("instrumento").value = "";
-  document.getElementById("cuota").value = "";
-  document.getElementById("hermano").checked = false;
-  listar();
+  try {
+    await insertarAlumno(a);
+    d.alumnos.push(a);
+    document.getElementById("nombre").value = "";
+    document.getElementById("apellido").value = "";
+    document.getElementById("instrumento").value = "";
+    document.getElementById("cuota").value = "";
+    document.getElementById("hermano").checked = false;
+    document.getElementById("app-error").textContent = "";
+    listar();
+  } catch (e) {
+    mostrarError(e);
+  }
 }
 
-function borrar(id) {
+async function borrar(id) {
   if (!confirm("¿Borrar alumno?")) return;
-  d.alumnos = d.alumnos.filter(function (a) {
-    return a.id !== id;
-  });
-  g();
-  listar();
+  try {
+    await borrarAlumno(id);
+    d.alumnos = d.alumnos.filter(function (a) {
+      return a.id !== id;
+    });
+    listar();
+  } catch (e) {
+    mostrarError(e);
+  }
 }
 
 function cobrar(id) {
@@ -151,7 +180,7 @@ function proxima() {
   document.getElementById("info").textContent = txt;
 }
 
-function registrarPago() {
+async function registrarPago() {
   var id = document.getElementById("alumno").value;
   var a = d.alumnos.find(function (x) {
     return x.id == id;
@@ -163,17 +192,21 @@ function registrarPago() {
   }
   var mes = mesACobrar(a, f || new Date().toISOString().slice(0, 10));
   var base = importeConDescuento(a.cuota, a.esHermano);
-  var imp = base + recargo(f, base);
-  d.pagos.push({
+  var pago = {
     alumnoId: a.id,
     nombre: a.apellido + ", " + a.nombre,
     mes: mes,
     fecha: f,
-    importe: imp,
-  });
-  g();
-  document.getElementById("mes").value = mesDe(f);
-  listar();
+    importe: base + recargo(f, base),
+  };
+  try {
+    await insertarPago(pago);
+    d.pagos.push(pago);
+    document.getElementById("mes").value = mesDe(f);
+    listar();
+  } catch (e) {
+    mostrarError(e);
+  }
 }
 
 function total() {
@@ -210,7 +243,19 @@ function boton(texto, alHacerClic) {
   return b;
 }
 
-document.getElementById("mes").value = mesDe(
-  new Date().toISOString().slice(0, 10),
-);
-listar();
+alCambiarSesion(function (conSesion) {
+  mostrarSesion(conSesion);
+  if (conSesion) cargar();
+  else d = { alumnos: [], pagos: [] };
+});
+
+window.listar = listar;
+window.agregar = agregar;
+window.borrar = borrar;
+window.cobrar = cobrar;
+window.proxima = proxima;
+window.registrarPago = registrarPago;
+window.total = total;
+window.ingresar = ingresar;
+window.salir = salir;
+window.migrar = migrar;
