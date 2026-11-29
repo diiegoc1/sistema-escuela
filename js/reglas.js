@@ -1,6 +1,7 @@
 // Reglas del negocio de la escuela: funciones puras, por eso se pueden probar.
 const DIA_VENCIMIENTO = 10; // se puede pagar sin recargo hasta el día 10 inclusive
 const RECARGO_MORA = 0.1; // 10%
+const DESCUENTO_HERMANO = 0.1; // 10% para hermanos
 
 function recargo(fecha, importe) {
   const dia = Number(fecha.split("-")[2]);
@@ -21,4 +22,9 @@ function normalizar(texto) {
   return String(texto).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 
-if (typeof module !== "undefined") module.exports = { recargo, mesDe, mesSiguiente, normalizar };
+function importeConDescuento(cuota, esHermano) {
+  const importe = Number(cuota);
+  return esHermano ? Math.round(importe * (1 - DESCUENTO_HERMANO)) : importe;
+}
+
+if (typeof module !== "undefined") module.exports = { recargo, mesDe, mesSiguiente, normalizar, importeConDescuento };

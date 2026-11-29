@@ -7,6 +7,7 @@ var d = JSON.parse(localStorage.getItem("datos_escuela")) || {
       apellido: "Gómez",
       instrumento: "Piano",
       cuota: "18000",
+      esHermano: false,
     },
     {
       id: 2,
@@ -14,6 +15,7 @@ var d = JSON.parse(localStorage.getItem("datos_escuela")) || {
       apellido: "Núñez",
       instrumento: "Guitarra",
       cuota: "15000",
+      esHermano: false,
     },
     {
       id: 3,
@@ -21,6 +23,7 @@ var d = JSON.parse(localStorage.getItem("datos_escuela")) || {
       apellido: "Álvarez",
       instrumento: "Canto",
       cuota: "15000",
+      esHermano: false,
     },
     {
       id: 4,
@@ -28,6 +31,7 @@ var d = JSON.parse(localStorage.getItem("datos_escuela")) || {
       apellido: "Pérez",
       instrumento: "Batería",
       cuota: "20000",
+      esHermano: false,
     },
     {
       id: 5,
@@ -35,6 +39,7 @@ var d = JSON.parse(localStorage.getItem("datos_escuela")) || {
       apellido: "Gimenez",
       instrumento: "Guitarra",
       cuota: "15000",
+      esHermano: false,
     },
   ],
   pagos: [],
@@ -51,7 +56,7 @@ function listar() {
   });
   var filas = l.map(function (a) {
     var tr = document.createElement("tr");
-    celda(tr, a.apellido + ", " + a.nombre);
+    celda(tr, a.apellido + ", " + a.nombre + (a.esHermano ? " (hermano)" : ""));
     celda(tr, a.instrumento);
     celda(tr, "$" + a.cuota);
     celda(tr, "").append(
@@ -69,7 +74,10 @@ function listar() {
   var sel = document.getElementById("alumno");
   sel.replaceChildren(
     ...d.alumnos.map(function (a) {
-      return new Option(a.apellido + ", " + a.nombre, a.id);
+      return new Option(
+        a.apellido + ", " + a.nombre + (a.esHermano ? " (hermano)" : ""),
+        a.id
+      );
     })
   );
   proxima();
@@ -83,6 +91,7 @@ function agregar() {
     apellido: document.getElementById("apellido").value,
     instrumento: document.getElementById("instrumento").value,
     cuota: Number(document.getElementById("cuota").value),
+    esHermano: document.getElementById("hermano").checked,
   };
   if (a.nombre == "" || a.apellido == "") {
     alert("Faltan datos");
@@ -94,6 +103,7 @@ function agregar() {
   document.getElementById("apellido").value = "";
   document.getElementById("instrumento").value = "";
   document.getElementById("cuota").value = "";
+  document.getElementById("hermano").checked = false;
   listar();
 }
 
@@ -132,9 +142,10 @@ function proxima() {
   }
   var f = document.getElementById("fecha").value;
   var mes = mesACobrar(a, f || new Date().toISOString().slice(0, 10));
-  var txt = "Cuota a cobrar: " + mes + " - $" + a.cuota;
+  var base = importeConDescuento(a.cuota, a.esHermano);
+  var txt = "Cuota a cobrar: " + mes + " - $" + base;
   if (f != "") {
-    var r = recargo(f, a.cuota);
+    var r = recargo(f, base);
     if (r > 0) txt += " + recargo $" + r;
   }
   document.getElementById("info").textContent = txt;
@@ -151,7 +162,8 @@ function registrarPago() {
     return;
   }
   var mes = mesACobrar(a, f || new Date().toISOString().slice(0, 10));
-  var imp = Number(a.cuota) + recargo(f, a.cuota);
+  var base = importeConDescuento(a.cuota, a.esHermano);
+  var imp = base + recargo(f, base);
   d.pagos.push({
     alumnoId: a.id,
     nombre: a.apellido + ", " + a.nombre,

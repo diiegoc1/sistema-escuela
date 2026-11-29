@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { recargo, mesDe, mesSiguiente, normalizar } from "../js/reglas.js";
+import { recargo, mesDe, mesSiguiente, normalizar, importeConDescuento } from "../js/reglas.js";
 
 describe("recargo (ticket #101)", () => {
   it("no cobra recargo hasta el día 10 inclusive", () => {
@@ -30,5 +30,17 @@ describe("normalizar (ticket #102)", () => {
   it("ignora tildes y mayúsculas", () => {
     expect(normalizar("Álvarez")).toBe("alvarez");
     expect(normalizar("NÚÑEZ Tomás")).toBe("nunez tomas");
+  });
+});
+
+describe("importeConDescuento (descuento para hermanos)", () => {
+  it("no descuenta si no es hermano", () => {
+    expect(importeConDescuento(15000, false)).toBe(15000);
+  });
+  it("aplica el 10% si es hermano", () => {
+    expect(importeConDescuento(15000, true)).toBe(13500);
+  });
+  it("acepta la cuota como texto", () => {
+    expect(importeConDescuento("18000", true)).toBe(16200);
   });
 });
