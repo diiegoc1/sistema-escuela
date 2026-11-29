@@ -1,31 +1,75 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Escuela de Música Corchea - Cuotas</title>
-<link rel="stylesheet" href="estilos.css">
-</head>
-<body>
-<h1>🎵 Escuela de Música Corchea</h1>
-<p class="sub">Sistema de cuotas v1.3 - hecho por Martín (2023)</p>
-<div class="caja">
-<h2>Alumnos</h2>
-<input id="buscar" placeholder="Buscar por apellido o nombre" onkeyup="listar()">
-<table><thead><tr><th>Alumno</th><th>Instrumento</th><th>Cuota</th><th></th></tr></thead><tbody id="lista"></tbody></table>
-<h3>Nuevo alumno</h3>
-<div class="fila"><input id="nombre" placeholder="Nombre"><input id="apellido" placeholder="Apellido"><input id="instrumento" placeholder="Instrumento"><input id="cuota" placeholder="Cuota $" type="number"><button onclick="agregar()">Agregar</button></div>
-</div>
-<div class="caja">
-<h2>Cobrar cuota</h2>
-<div class="fila"><select id="alumno" onchange="proxima()"></select><input id="fecha" type="date" onchange="proxima()"><button onclick="registrarPago()">Registrar pago</button></div>
-<p id="info"></p>
-</div>
-<div class="caja">
-<h2>Pagos del mes <input id="mes" placeholder="11/2026" size="8" onkeyup="total()"></h2>
-<table><thead><tr><th>Fecha</th><th>Alumno</th><th>Mes</th><th>Importe</th></tr></thead><tbody id="pagos"></tbody></table>
-<p class="total">Total cobrado: $<span id="total">0</span></p>
-</div>
-<script src="app.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Escuela de Música Corchea - Cuotas</title>
+    <link rel="stylesheet" href="estilos.css" />
+  </head>
+  <body>
+    <h1>🎵 Escuela de Música Corchea</h1>
+    <p class="sub">Sistema de cuotas v1.3 - hecho por Martín (2023)</p>
+    <div class="caja">
+      <h2>Alumnos</h2>
+      <input
+        id="buscar"
+        placeholder="Buscar por apellido o nombre"
+        onkeyup="listar()"
+      />
+      <table>
+        <thead>
+          <tr>
+            <th>Alumno</th>
+            <th>Instrumento</th>
+            <th>Cuota</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="lista"></tbody>
+      </table>
+      <h3>Nuevo alumno</h3>
+      <div class="fila">
+        <input id="nombre" placeholder="Nombre" /><input
+          id="apellido"
+          placeholder="Apellido"
+        /><input id="instrumento" placeholder="Instrumento" /><input
+          id="cuota"
+          placeholder="Cuota $"
+          type="number"
+        /><button onclick="agregar()">Agregar</button>
+      </div>
+    </div>
+    <div class="caja">
+      <h2>Cobrar cuota</h2>
+      <div class="fila">
+        <select id="alumno" onchange="proxima()"></select
+        ><input id="fecha" type="date" onchange="proxima()" /><button
+          onclick="registrarPago()"
+        >
+          Registrar pago
+        </button>
+      </div>
+      <p id="info"></p>
+    </div>
+    <div class="caja">
+      <h2>
+        Pagos del mes
+        <input id="mes" placeholder="11/2026" size="8" onkeyup="total()" />
+      </h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Alumno</th>
+            <th>Mes</th>
+            <th>Importe</th>
+          </tr>
+        </thead>
+        <tbody id="pagos"></tbody>
+      </table>
+      <p class="total">Total cobrado: $<span id="total">0</span></p>
+    </div>
+    <script src="js/reglas.js"></script>
+    <script src="app.js"></script>
+  </body>
 </html>

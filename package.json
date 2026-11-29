@@ -1,0 +1,27 @@
+{
+  "name": "escuela-corchea",
+  "version": "1.0.0",
+  "description": "",
+  "main": "app.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/diiegoc1/sistema-escuela.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/diiegoc1/sistema-escuela/issues"
+  },
+  "homepage": "https://github.com/diiegoc1/sistema-escuela#readme",
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}
