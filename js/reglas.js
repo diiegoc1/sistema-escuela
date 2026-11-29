@@ -1,19 +1,20 @@
 // Reglas del negocio de la escuela: funciones puras, por eso se pueden probar.
-// recargo del 10% si paga despues del dia 10
-function recargo(fecha, imp) {
-  var dia = parseInt(fecha.split("-")[2]);
-  if (dia >= 10) return imp * 0.1;
-  return 0;
+const DIA_VENCIMIENTO = 10; // se puede pagar sin recargo hasta el día 10 inclusive
+const RECARGO_MORA = 0.1; // 10%
+
+function recargo(fecha, importe) {
+  const dia = Number(fecha.split("-")[2]);
+  return dia > DIA_VENCIMIENTO ? Math.round(importe * RECARGO_MORA) : 0;
 }
 
 function mesDe(fecha) {
-  var p = fecha.split("-");
-  return parseInt(p[1]) + "/" + p[0];
+  const [anio, mes] = fecha.split("-");
+  return Number(mes) + "/" + anio;
 }
 
-function mesSiguiente(m) {
-  var p = m.split("/");
-  return parseInt(p[0]) + 1 + "/" + p[1];
+function mesSiguiente(mes) {
+  const [m, a] = mes.split("/").map(Number);
+  return m === 12 ? "1/" + (a + 1) : m + 1 + "/" + a;
 }
 
 if (typeof module !== "undefined") module.exports = { recargo, mesDe, mesSiguiente };
