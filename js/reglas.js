@@ -17,4 +17,8 @@ function mesSiguiente(mes) {
   return m === 12 ? "1/" + (a + 1) : m + 1 + "/" + a;
 }
 
-if (typeof module !== "undefined") module.exports = { recargo, mesDe, mesSiguiente };
+function normalizar(texto) {
+  return String(texto).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+if (typeof module !== "undefined") module.exports = { recargo, mesDe, mesSiguiente, normalizar };

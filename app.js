@@ -45,9 +45,9 @@ function g() {
 }
 
 function listar() {
-  var f = document.getElementById("buscar").value;
+  var f = normalizar(document.getElementById("buscar").value);
   var l = d.alumnos.filter(function (a) {
-    return (a.apellido + " " + a.nombre).indexOf(f) >= 0;
+    return normalizar(a.apellido + " " + a.nombre).indexOf(f) >= 0;
   });
   var h = "";
   for (var i = 0; i < l.length; i++) {
@@ -91,7 +91,7 @@ function agregar() {
     nombre: document.getElementById("nombre").value,
     apellido: document.getElementById("apellido").value,
     instrumento: document.getElementById("instrumento").value,
-    cuota: document.getElementById("cuota").value,
+    cuota: Number(document.getElementById("cuota").value),
   };
   if (a.nombre == "" || a.apellido == "") {
     alert("Faltan datos");
@@ -164,7 +164,7 @@ function registrarPago() {
   var mes;
   if (ps.length > 0) mes = mesSiguiente(ps[ps.length - 1].mes);
   else mes = mesDe(f);
-  var imp = a.cuota;
+  var imp = Number(a.cuota) + recargo(f, a.cuota);
   var r = recargo(f, a.cuota);
   if (r > 0) imp = imp * 1 + r;
   d.pagos.push({
@@ -185,7 +185,7 @@ function total() {
   var h = "";
   for (var i = 0; i < d.pagos.length; i++) {
     if (d.pagos[i].fecha && mesDe(d.pagos[i].fecha) == m) {
-      t = t + d.pagos[i].importe;
+      t = t + Number(d.pagos[i].importe);
       h +=
         "<tr><td>" +
         d.pagos[i].fecha +

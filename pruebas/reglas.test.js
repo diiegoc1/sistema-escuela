@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { recargo, mesDe, mesSiguiente } from "../js/reglas.js";
+import { recargo, mesDe, mesSiguiente, normalizar } from "../js/reglas.js";
 
 describe("recargo (ticket #101)", () => {
   it("no cobra recargo hasta el día 10 inclusive", () => {
@@ -23,5 +23,12 @@ describe("meses (ticket #106)", () => {
   });
   it("después de diciembre viene enero del año siguiente", () => {
     expect(mesSiguiente("12/2026")).toBe("1/2027");
+  });
+});
+
+describe("normalizar (ticket #102)", () => {
+  it("ignora tildes y mayúsculas", () => {
+    expect(normalizar("Álvarez")).toBe("alvarez");
+    expect(normalizar("NÚÑEZ Tomás")).toBe("nunez tomas");
   });
 });
